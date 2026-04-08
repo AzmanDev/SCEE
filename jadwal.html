@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jadwal – Smart Campus Energy</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root{--indigo:#4f46e5;--violet:#7c3aed;--rose:#f43f5e;--amber:#f59e0b;--emerald:#10b981;--s900:#0f172a;--s800:#1e293b;--s700:#334155;--s600:#475569;--s500:#64748b;--s400:#94a3b8;--s200:#e2e8f0;--s100:#f1f5f9;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:#f1f5f9;background-image:radial-gradient(at 0% 0%,rgba(79,70,229,.15) 0,transparent 50%),radial-gradient(at 100% 0%,rgba(124,58,237,.15) 0,transparent 50%),radial-gradient(at 100% 100%,rgba(236,72,153,.15) 0,transparent 50%),radial-gradient(at 0% 100%,rgba(16,185,129,.15) 0,transparent 50%);background-attachment:fixed;color:var(--s800);height:100vh;display:flex;overflow:hidden;}
+::-webkit-scrollbar{width:0;}
+.sidebar{width:84px;background:rgba(255,255,255,.6);backdrop-filter:blur(20px);border-right:1px solid rgba(255,255,255,.5);display:flex;flex-direction:column;align-items:center;padding:24px 0;flex-shrink:0;z-index:20;}
+.s-logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--indigo),var(--violet));display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(79,70,229,.35);margin-bottom:36px;animation:flt 3s ease-in-out infinite;}
+@keyframes flt{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.s-nav{flex:1;display:flex;flex-direction:column;gap:6px;width:100%;padding:0 10px;}
+.s-btn{width:50px;height:50px;border-radius:14px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;margin:0 auto;transition:all .25s;color:var(--s400);background:transparent;text-decoration:none;position:relative;}
+.s-btn:hover{background:rgba(255,255,255,.7);color:var(--indigo);}
+.s-btn.active{background:var(--indigo);color:#fff;box-shadow:0 6px 18px rgba(79,70,229,.35);}
+.s-tip{position:absolute;left:calc(100% + 14px);background:var(--s800);color:#fff;padding:5px 11px;border-radius:8px;font-size:11px;font-weight:700;white-space:nowrap;pointer-events:none;opacity:0;transform:translateX(-4px);transition:all .2s;}
+.s-btn:hover .s-tip{opacity:1;transform:translateX(0);}
+.s-avatar{margin-top:auto;padding:3px;border-radius:50%;background:linear-gradient(135deg,var(--amber),#ec4899);cursor:pointer;transition:transform .2s;}
+.s-avatar:hover{transform:scale(1.08);}
+.s-avatar img{width:42px;height:42px;border-radius:50%;border:2px solid #fff;display:block;}
+.main{flex:1;overflow-y:auto;padding:0 36px 80px;}
+header{padding:32px 0 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;}
+.h-title{font-size:30px;font-weight:800;color:var(--s800);letter-spacing:-.5px;}
+.h-sub{font-size:13px;color:var(--s500);font-weight:500;margin-top:3px;}
+.glass-card{background:rgba(255,255,255,.75);backdrop-filter:blur(28px);border:1px solid rgba(255,255,255,.6);border-radius:24px;box-shadow:0 6px 24px rgba(0,0,0,.05);transition:transform .35s cubic-bezier(.4,0,.2,1),box-shadow .35s;}
+
+/* DAY PICKER */
+.day-tabs{display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap;}
+.day-tab{padding:8px 18px;border-radius:12px;border:none;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;background:rgba(255,255,255,.7);color:var(--s500);}
+.day-tab:hover{background:rgba(255,255,255,.95);color:var(--indigo);}
+.day-tab.active{background:var(--indigo);color:#fff;box-shadow:0 4px 14px rgba(79,70,229,.35);}
+.day-tab.weekend{color:var(--rose);}
+.day-tab.weekend.active{background:var(--rose);box-shadow:0 4px 14px rgba(244,63,94,.3);}
+
+/* SUMMARY STRIP */
+.summary-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+.sum-card{background:rgba(255,255,255,.75);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.6);border-radius:18px;padding:16px 18px;box-shadow:0 4px 16px rgba(0,0,0,.04);}
+.sum-label{font-size:11px;color:var(--s500);font-weight:500;}
+.sum-val{font-size:22px;font-weight:800;color:var(--s800);margin-top:4px;}
+.sum-val span{font-size:12px;font-weight:500;color:var(--s400);}
+.sum-sub{font-size:11px;margin-top:3px;font-weight:600;}
+
+/* SCHEDULE GRID */
+.sched-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.sched-card{background:rgba(255,255,255,.78);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.6);border-radius:20px;padding:20px;box-shadow:0 4px 18px rgba(0,0,0,.05);cursor:pointer;transition:all .3s cubic-bezier(.4,0,.2,1);position:relative;overflow:hidden;}
+.sched-card:hover{transform:translateY(-4px);box-shadow:0 16px 36px rgba(79,70,229,.1);}
+.sched-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:4px 0 0 4px;}
+.sched-card.on::before{background:var(--emerald);}
+.sched-card.err::before{background:var(--rose);}
+.sched-card.off::before{background:var(--s200);}
+.sched-card.upcoming::before{background:var(--amber);}
+.sc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;}
+.sc-room{font-size:15px;font-weight:800;color:var(--s800);}
+.sc-course{font-size:12px;color:var(--s500);font-weight:500;margin-top:2px;}
+.sc-badge{padding:3px 10px;border-radius:8px;font-size:10px;font-weight:800;letter-spacing:.03em;flex-shrink:0;}
+.badge-on{background:#d1fae5;color:#059669;}
+.badge-err{background:#ffe4e6;color:#e11d48;}
+.badge-off{background:#f1f5f9;color:#94a3b8;}
+.badge-upcoming{background:#fef3c7;color:#d97706;}
+.sc-meta{display:flex;gap:14px;flex-wrap:wrap;}
+.sc-meta span{font-size:11px;color:var(--s500);font-weight:600;display:flex;align-items:center;gap:4px;}
+.sc-bar-wrap{width:100%;height:5px;background:var(--s200);border-radius:100px;margin-top:12px;}
+.sc-bar{height:100%;border-radius:100px;transition:width .8s ease;}
+.sc-actions{display:flex;gap:8px;margin-top:14px;}
+.sc-act-btn{padding:6px 12px;border-radius:9px;border:none;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:5px;}
+
+/* MODAL */
+.modal-ov{position:fixed;inset:0;background:rgba(15,23,42,.42);backdrop-filter:blur(7px);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s;}
+.modal-ov.open{opacity:1;pointer-events:all;}
+.modal-box{background:rgba(255,255,255,.97);border:1px solid rgba(255,255,255,.8);border-radius:26px;padding:32px;max-width:420px;width:92%;transform:scale(.92);transition:transform .3s cubic-bezier(.4,0,.2,1);box-shadow:0 22px 55px rgba(0,0,0,.15);}
+.modal-ov.open .modal-box{transform:scale(1);}
+.modal-title{font-size:19px;font-weight:800;color:var(--s800);margin-bottom:6px;}
+.modal-sub{font-size:13px;color:var(--s500);margin-bottom:22px;}
+.form-group{margin-bottom:16px;}
+.form-label{font-size:12px;font-weight:700;color:var(--s600);margin-bottom:6px;display:block;}
+.form-input{width:100%;padding:10px 14px;border-radius:12px;border:1.5px solid var(--s200);font-family:inherit;font-size:13px;color:var(--s800);background:rgba(255,255,255,.8);outline:none;transition:border-color .2s;}
+.form-input:focus{border-color:var(--indigo);box-shadow:0 0 0 3px rgba(79,70,229,.1);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.form-select{width:100%;padding:10px 14px;border-radius:12px;border:1.5px solid var(--s200);font-family:inherit;font-size:13px;color:var(--s800);background:rgba(255,255,255,.8);outline:none;cursor:pointer;}
+.modal-actions{display:flex;gap:10px;margin-top:22px;}
+.btn-primary{flex:1;background:var(--indigo);color:#fff;border:none;padding:12px;border-radius:14px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;transition:background .2s;}
+.btn-primary:hover{background:#4338ca;}
+.btn-ghost{padding:12px 20px;border-radius:14px;border:1.5px solid var(--s200);background:transparent;color:var(--s600);font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;transition:all .2s;}
+.btn-ghost:hover{border-color:var(--s400);color:var(--s800);}
+.room-detail{padding:22px;}
+
+/* DETAIL PANEL */
+.detail-panel{position:fixed;right:0;top:0;bottom:0;width:360px;background:rgba(255,255,255,.96);backdrop-filter:blur(28px);border-left:1px solid rgba(226,232,240,.8);box-shadow:-12px 0 40px rgba(0,0,0,.08);z-index:150;transform:translateX(100%);transition:transform .35s cubic-bezier(.4,0,.2,1);padding:28px;display:flex;flex-direction:column;gap:18px;}
+.detail-panel.open{transform:translateX(0);}
+.dp-close{position:absolute;top:20px;right:20px;width:36px;height:36px;border-radius:10px;background:var(--s100);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--s500);transition:background .2s;}
+.dp-close:hover{background:var(--s200);}
+.dp-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:8px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;}
+.dp-title{font-size:22px;font-weight:800;color:var(--s800);}
+.dp-sub{font-size:13px;color:var(--s500);font-weight:500;margin-top:3px;}
+.dp-divider{height:1px;background:var(--s200);}
+.dp-row{display:flex;align-items:center;gap:12px;}
+.dp-ico{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.dp-info{font-size:12px;color:var(--s500);font-weight:500;}
+.dp-info b{display:block;font-size:14px;color:var(--s800);font-weight:700;margin-bottom:1px;}
+.iot-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.iot-item{background:var(--s100);border-radius:14px;padding:14px;text-align:center;}
+.iot-val{font-size:20px;font-weight:800;color:var(--s800);margin-top:6px;}
+.iot-lbl{font-size:10px;color:var(--s500);font-weight:600;}
+
+/* TOAST */
+.toast-wrap{position:fixed;bottom:24px;right:24px;z-index:300;display:flex;flex-direction:column;gap:8px;}
+.toast{background:var(--s800);color:#fff;padding:11px 18px;border-radius:12px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:8px;box-shadow:0 7px 26px rgba(0,0,0,.2);animation:tIn .3s cubic-bezier(.4,0,.2,1) forwards;}
+.toast.success{border-left:4px solid var(--emerald);}.toast.info{border-left:4px solid var(--indigo);}.toast.warn{border-left:4px solid var(--amber);}
+@keyframes tIn{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes tOut{from{transform:translateX(0);opacity:1}to{transform:translateX(120%);opacity:0}}
+.toast.out{animation:tOut .3s ease forwards;}
+
+/* ADD BTN */
+.btn-add{background:var(--indigo);color:#fff;border:none;padding:10px 20px;border-radius:14px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:7px;box-shadow:0 4px 16px rgba(79,70,229,.35);transition:all .2s;}
+.btn-add:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(79,70,229,.4);}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="s-logo"><i data-lucide="zap" style="color:#fff;width:22px;height:22px;"></i></div>
+  <nav class="s-nav">
+    <a href="index.html" class="s-btn"><i data-lucide="layout-dashboard" style="width:20px;height:20px;"></i><span class="s-tip">Dashboard</span></a>
+    <a href="jadwal.html" class="s-btn active"><i data-lucide="calendar-clock" style="width:20px;height:20px;"></i><span class="s-tip">Jadwal</span></a>
+    <a href="analitik.html" class="s-btn"><i data-lucide="bar-chart-3" style="width:20px;height:20px;"></i><span class="s-tip">Analitik</span></a>
+    <a href="pengaturan.html" class="s-btn"><i data-lucide="settings" style="width:20px;height:20px;"></i><span class="s-tip">Pengaturan</span></a>
+  </nav>
+  <div class="s-avatar" onclick="toast('Profil: Admin Kampus – IoT Manager','info')">
+    <img src="https://ui-avatars.com/api/?name=Admin+Kampus&background=fff&color=4f46e5" alt="Profile">
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <header>
+    <div>
+      <div class="h-title">Jadwal & SIMAK</div>
+      <div class="h-sub">Manajemen jadwal ruangan · Universitas Pakuan</div>
+    </div>
+    <button class="btn-add" onclick="openAddModal()">
+      <i data-lucide="plus" style="width:16px;height:16px;"></i> Tambah Override
+    </button>
+  </header>
+
+  <!-- DAY PICKER -->
+  <div class="day-tabs" id="dayTabs">
+    <button class="day-tab" onclick="selectDay('Senin',this)">Senin</button>
+    <button class="day-tab active" onclick="selectDay('Rabu',this)">Rabu</button>
+    <button class="day-tab" onclick="selectDay('Selasa',this)">Selasa</button>
+    <button class="day-tab" onclick="selectDay('Kamis',this)">Kamis</button>
+    <button class="day-tab" onclick="selectDay('Jumat',this)">Jumat</button>
+    <button class="day-tab weekend" onclick="selectDay('Sabtu',this)">Sabtu</button>
+    <button class="day-tab weekend" onclick="selectDay('Minggu',this)">Minggu</button>
+  </div>
+
+  <!-- SUMMARY -->
+  <div class="summary-strip">
+    <div class="sum-card">
+      <div class="sum-label">Ruang Aktif</div>
+      <div class="sum-val" id="sumActive">2 <span>ruang</span></div>
+      <div class="sum-sub" style="color:var(--emerald);">dari 8 ruangan</div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-label">Anomali</div>
+      <div class="sum-val" id="sumErr">1 <span>ruang</span></div>
+      <div class="sum-sub" style="color:var(--rose);">perlu tindakan</div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-label">Total Jadwal</div>
+      <div class="sum-val" id="sumTotal">6 <span>sesi</span></div>
+      <div class="sum-sub" style="color:var(--indigo);">hari ini</div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-label">Override Aktif</div>
+      <div class="sum-val" id="sumOverride">0 <span>ruang</span></div>
+      <div class="sum-sub" style="color:var(--amber);">manual control</div>
+    </div>
+  </div>
+
+  <!-- SCHEDULE GRID -->
+  <div class="sched-grid" id="schedGrid"></div>
+</main>
+
+<!-- DETAIL PANEL -->
+<div class="detail-panel" id="detailPanel">
+  <button class="dp-close" onclick="closeDetail()"><i data-lucide="x" style="width:16px;height:16px;"></i></button>
+  <div id="detailContent"></div>
+</div>
+
+<!-- ADD OVERRIDE MODAL -->
+<div class="modal-ov" id="addModal">
+  <div class="modal-box">
+    <div class="modal-title">Tambah Override Jadwal</div>
+    <div class="modal-sub">Override manual untuk mengendalikan daya ruangan di luar jadwal SIMAK.</div>
+    <div class="form-group">
+      <label class="form-label">Pilih Ruangan</label>
+      <select class="form-select" id="ovRoom">
+        <option>CV-4 (Marcomm)</option>
+        <option>CIII-3 (Innovation)</option>
+        <option>BIV-6 (UI/UX Prak)</option>
+        <option>AII-1 (Rektorat)</option>
+        <option>DI-2 (Lab Komputer)</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Waktu Mulai</label>
+        <input type="time" class="form-input" id="ovStart" value="08:00">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Waktu Selesai</label>
+        <input type="time" class="form-input" id="ovEnd" value="10:00">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Alasan Override</label>
+      <input type="text" class="form-input" id="ovReason" placeholder="cth: Rapat mendadak, Pameran, dll.">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Mode Daya</label>
+      <select class="form-select" id="ovMode">
+        <option value="on">Aktifkan (ON)</option>
+        <option value="off">Matikan (OFF)</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeModal('addModal')">Batal</button>
+      <button class="btn-primary" onclick="submitOverride()">Simpan Override</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+lucide.createIcons();
+
+const scheduleData = {
+  'Rabu': [
+    {room:'CV-4',full:'CV-4 (Marcomm)',course:'Manajemen Komunikasi – Kelas F',time:'08:00 – 09:40',status:'on',progress:85,device:2,power:'1.8 kW',temp:'24°C',mac:8},
+    {room:'CIII-3',full:'CIII-3 (Innovation)',course:'Pengembangan Produk – Kelas B',time:'10:15 – Selesai',status:'err',progress:100,device:0,power:'2.4 kW',temp:'27°C',mac:0},
+    {room:'BIV-6',full:'BIV-6 (UI/UX Prak)',course:'Praktikum UI/UX Design',time:'Kamis 09:10',status:'off',progress:0,device:0,power:'0 kW',temp:'–',mac:0},
+    {room:'AII-1',full:'AII-1 (Rektorat)',course:'Rapat Pimpinan Kampus',time:'13:00 – 15:00',status:'upcoming',progress:0,device:0,power:'0 kW',temp:'–',mac:0},
+    {room:'DI-2',full:'DI-2 (Lab Komputer)',course:'Praktikum Pemrograman Web',time:'07:00 – 08:40',status:'on',progress:100,device:18,power:'4.2 kW',temp:'22°C',mac:18},
+    {room:'BII-4',full:'BII-4 (Akutansi)',course:'Akuntansi Manajemen',time:'09:00 – 10:40',status:'off',progress:0,device:0,power:'0 kW',temp:'–',mac:0},
+  ],
+  'Senin': [
+    {room:'CV-4',full:'CV-4 (Marcomm)',course:'Komunikasi Visual',time:'08:00 – 09:40',status:'off',progress:0,device:0,power:'0 kW',temp:'–',mac:0},
+    {room:'DI-2',full:'DI-2 (Lab Komputer)',course:'Algoritma & Pemrograman',time:'10:00 – 12:40',status:'off',progress:0,device:0,power:'0 kW',temp:'–',mac:0},
+  ],
+  'default': [
+    {room:'BIV-6',full:'BIV-6 (UI/UX Prak)',course:'Tidak ada jadwal',time:'–',status:'off',progress:0,device:0,power:'0 kW',temp:'–',mac:0},
+  ]
+};
+
+let activeDay = 'Rabu';
+let overrideCount = 0;
+
+function selectDay(day, btn) {
+  activeDay = day;
+  document.querySelectorAll('.day-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderSchedule();
+  toast(`Jadwal ${day} dimuat`, 'info');
+}
+
+function renderSchedule() {
+  const data = scheduleData[activeDay] || scheduleData['default'];
+  const grid = document.getElementById('schedGrid');
+  const statusMap = {on:{label:'AKTIF',cls:'badge-on'},err:{label:'ERROR',cls:'badge-err'},off:{label:'OFF',cls:'badge-off'},upcoming:{label:'SEGERA',cls:'badge-upcoming'}};
+  const barColor = {on:'linear-gradient(90deg,#34d399,#059669)',err:'linear-gradient(90deg,#fb7185,#e11d48)',off:'#e2e8f0',upcoming:'linear-gradient(90deg,#fcd34d,#d97706)'};
+  const cardBtns = {
+    on:`<button class="sc-act-btn" style="background:#fee2e2;color:#e11d48;" onclick="cutPower(this,'${activeDay}')"><i data-lucide="power-off" style="width:11px;height:11px;"></i> Matikan</button><button class="sc-act-btn" style="background:#ede9fe;color:#7c3aed;" onclick="viewDetail(event,this)"><i data-lucide="eye" style="width:11px;height:11px;"></i> Detail</button>`,
+    err:`<button class="sc-act-btn" style="background:#fee2e2;color:#e11d48;" onclick="cutPower(this,'force')"><i data-lucide="power-off" style="width:11px;height:11px;"></i> Force Cut</button><button class="sc-act-btn" style="background:#ede9fe;color:#7c3aed;" onclick="viewDetail(event,this)"><i data-lucide="eye" style="width:11px;height:11px;"></i> Detail</button>`,
+    off:`<button class="sc-act-btn" style="background:#d1fae5;color:#059669;" onclick="turnOn(this)"><i data-lucide="power" style="width:11px;height:11px;"></i> Aktifkan</button><button class="sc-act-btn" style="background:#ede9fe;color:#7c3aed;" onclick="viewDetail(event,this)"><i data-lucide="eye" style="width:11px;height:11px;"></i> Detail</button>`,
+    upcoming:`<button class="sc-act-btn" style="background:#fef3c7;color:#d97706;" onclick="viewDetail(event,this)"><i data-lucide="eye" style="width:11px;height:11px;"></i> Detail</button>`,
+  };
+  grid.innerHTML = data.map((s,i) => `
+    <div class="sched-card ${s.status}" data-idx="${i}">
+      <div class="sc-top">
+        <div><div class="sc-room">${s.full}</div><div class="sc-course">${s.course}</div></div>
+        <span class="sc-badge ${statusMap[s.status].cls}">${statusMap[s.status].label}</span>
+      </div>
+      <div class="sc-meta">
+        <span><i data-lucide="clock" style="width:11px;height:11px;color:#94a3b8;"></i>${s.time}</span>
+        <span><i data-lucide="wifi" style="width:11px;height:11px;color:#94a3b8;"></i>${s.mac} device</span>
+        <span><i data-lucide="zap" style="width:11px;height:11px;color:#94a3b8;"></i>${s.power}</span>
+      </div>
+      <div class="sc-bar-wrap"><div class="sc-bar" style="width:${s.progress}%;background:${barColor[s.status]};${s.status==='on'?'box-shadow:0 0 8px rgba(16,185,129,.4)':s.status==='err'?'box-shadow:0 0 8px rgba(244,63,94,.4)':''}"></div></div>
+      <div class="sc-actions">${cardBtns[s.status]}</div>
+    </div>`).join('');
+  lucide.createIcons();
+  updateSummary(data);
+}
+
+function updateSummary(data) {
+  document.getElementById('sumActive').innerHTML = data.filter(d=>d.status==='on').length + ' <span>ruang</span>';
+  document.getElementById('sumErr').innerHTML = data.filter(d=>d.status==='err').length + ' <span>ruang</span>';
+  document.getElementById('sumTotal').innerHTML = data.length + ' <span>sesi</span>';
+  document.getElementById('sumOverride').innerHTML = overrideCount + ' <span>ruang</span>';
+}
+
+function cutPower(btn, mode) {
+  const card = btn.closest('.sched-card');
+  btn.innerHTML = '<i data-lucide="loader-2" style="width:11px;height:11px;"></i> Memutus...';btn.disabled=true;lucide.createIcons();
+  setTimeout(()=>{
+    card.className = 'sched-card off';
+    card.querySelector('.sc-badge').className='sc-badge badge-off';card.querySelector('.sc-badge').textContent='OFF';
+    card.querySelector('.sc-bar').style.width='0%';card.querySelector('.sc-bar').style.background='#e2e8f0';card.querySelector('.sc-bar').style.boxShadow='none';
+    card.querySelector('.sc-actions').innerHTML=`<button class="sc-act-btn" style="background:#d1fae5;color:#059669;" onclick="turnOn(this)"><i data-lucide="power" style="width:11px;height:11px;"></i> Aktifkan</button><button class="sc-act-btn" style="background:#ede9fe;color:#7c3aed;" onclick="viewDetail(event,this)"><i data-lucide="eye" style="width:11px;height:11px;"></i> Detail</button>`;
+    lucide.createIcons();
+    toast(mode==='force'?'Force cut berhasil – anomali diselesaikan':'Ruangan berhasil dimatikan','success');
+  },1000);
+}
+
+function turnOn(btn) {
+  const card = btn.closest('.sched-card');
+  btn.innerHTML = '<i data-lucide="loader-2" style="width:11px;height:11px;"></i> Mengaktifkan...';btn.disabled=true;lucide.createIcons();
+  setTimeout(()=>{
+    card.className='sched-card on';
+    card.querySelector('.sc-badge').className='sc-badge badge-on';card.querySelector('.sc-badge').textContent='AKTIF';
+    card.querySelector('.sc-bar').style.width='50%';card.querySelector('.sc-bar').style.background='linear-gradient(90deg,#34d399,#059669)';card.querySelector('.sc-bar').style.boxShadow='0 0 8px rgba(16,185,129,.4)';
+    card.querySelector('.sc-actions').innerHTML=`<button class="sc-act-btn" style="background:#fee2e2;color:#e11d48;" onclick="cutPower(this,'manual')"><i data-lucide="power-off" style="width:11px;height:11px;"></i> Matikan</button><button class="sc-act-btn" style="background:#ede9fe;color:#7c3aed;" onclick="viewDetail(event,this)"><i data-lucide="eye" style="width:11px;height:11px;"></i> Detail</button>`;
+    lucide.createIcons();
+    overrideCount++;
+    document.getElementById('sumOverride').innerHTML = overrideCount+' <span>ruang</span>';
+    toast('Ruangan berhasil diaktifkan (override)','success');
+  },1000);
+}
+
+function viewDetail(e, btn) {
+  e.stopPropagation();
+  const card = btn.closest('.sched-card');
+  const data = (scheduleData[activeDay]||scheduleData['default'])[parseInt(card.dataset.idx)];
+  if(!data) return;
+  const statusColors={on:{bg:'#d1fae5',c:'#059669',l:'AKTIF'},err:{bg:'#ffe4e6',c:'#e11d48',l:'ERROR'},off:{bg:'#f1f5f9',c:'#94a3b8',l:'NON-AKTIF'},upcoming:{bg:'#fef3c7',c:'#d97706',l:'SEGERA'}};
+  const sc = statusColors[data.status];
+  document.getElementById('detailContent').innerHTML = `
+    <div style="margin-bottom:16px;"><span class="dp-badge" style="background:${sc.bg};color:${sc.c};">${sc.l}</span><div class="dp-title">${data.full}</div><div class="dp-sub">${data.course}</div></div>
+    <div class="dp-divider"></div>
+    <div class="dp-row"><div class="dp-ico" style="background:#ede9fe;"><i data-lucide="clock" style="width:16px;height:16px;color:#7c3aed;"></i></div><div class="dp-info"><b>${data.time}</b>Waktu jadwal</div></div>
+    <div class="dp-row"><div class="dp-ico" style="background:#dbeafe;"><i data-lucide="wifi" style="width:16px;height:16px;color:#2563eb;"></i></div><div class="dp-info"><b>${data.mac} perangkat terdeteksi</b>MAC Scanner</div></div>
+    <div class="dp-row"><div class="dp-ico" style="background:#d1fae5;"><i data-lucide="zap" style="width:16px;height:16px;color:#059669;"></i></div><div class="dp-info"><b>${data.power}</b>Konsumsi daya saat ini</div></div>
+    <div class="dp-row"><div class="dp-ico" style="background:#fef3c7;"><i data-lucide="thermometer" style="width:16px;height:16px;color:#d97706;"></i></div><div class="dp-info"><b>${data.temp}</b>Suhu ruangan (sensor)</div></div>
+    <div class="dp-divider"></div>
+    <div style="font-size:12px;font-weight:700;color:var(--s600);margin-bottom:10px;">DATA IoT NODE</div>
+    <div class="iot-grid">
+      <div class="iot-item"><div class="iot-lbl">RELAY</div><div class="iot-val" style="color:${data.status==='on'||data.status==='err'?'#059669':'#94a3b8'};">${data.status==='on'||data.status==='err'?'ON':'OFF'}</div></div>
+      <div class="iot-item"><div class="iot-lbl">DEVICE MAC</div><div class="iot-val">${data.mac}</div></div>
+      <div class="iot-item"><div class="iot-lbl">DAYA (kW)</div><div class="iot-val">${data.power.replace(' kW','')}</div></div>
+      <div class="iot-item"><div class="iot-lbl">SUHU AC</div><div class="iot-val">${data.temp}</div></div>
+    </div>`;
+  lucide.createIcons();
+  document.getElementById('detailPanel').classList.add('open');
+}
+
+function closeDetail() { document.getElementById('detailPanel').classList.remove('open'); }
+
+function openAddModal() { document.getElementById('addModal').classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function submitOverride() {
+  const room = document.getElementById('ovRoom').value;
+  const start = document.getElementById('ovStart').value;
+  const end = document.getElementById('ovEnd').value;
+  const reason = document.getElementById('ovReason').value || 'Tanpa keterangan';
+  const mode = document.getElementById('ovMode').value;
+  if(!start||!end){toast('Isi waktu mulai dan selesai','warn');return;}
+  closeModal('addModal');
+  overrideCount++;
+  document.getElementById('sumOverride').innerHTML = overrideCount+' <span>ruang</span>';
+  toast(`Override ${mode==='on'?'ON':'OFF'} untuk ${room} (${start}–${end}) berhasil ditambahkan`,'success');
+}
+
+function toast(msg,type='info'){
+  const w=document.getElementById('toastWrap');const t=document.createElement('div');
+  const icons={success:'check-circle',info:'info',warn:'alert-triangle'};
+  t.className=`toast ${type}`;t.innerHTML=`<i data-lucide="${icons[type]||'info'}" style="width:14px;height:14px;flex-shrink:0;"></i>${msg}`;
+  w.appendChild(t);lucide.createIcons();
+  setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),350);},3200);
+}
+
+renderSchedule();
+</script>
+</body>
+</html>

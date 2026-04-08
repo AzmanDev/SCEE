@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pengaturan – Smart Campus Energy</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root{--indigo:#4f46e5;--violet:#7c3aed;--rose:#f43f5e;--amber:#f59e0b;--emerald:#10b981;--s900:#0f172a;--s800:#1e293b;--s700:#334155;--s600:#475569;--s500:#64748b;--s400:#94a3b8;--s200:#e2e8f0;--s100:#f1f5f9;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:#f1f5f9;background-image:radial-gradient(at 0% 0%,rgba(79,70,229,.15) 0,transparent 50%),radial-gradient(at 100% 0%,rgba(124,58,237,.15) 0,transparent 50%),radial-gradient(at 100% 100%,rgba(236,72,153,.15) 0,transparent 50%),radial-gradient(at 0% 100%,rgba(16,185,129,.15) 0,transparent 50%);background-attachment:fixed;color:var(--s800);height:100vh;display:flex;overflow:hidden;}
+::-webkit-scrollbar{width:0;}
+.sidebar{width:84px;background:rgba(255,255,255,.6);backdrop-filter:blur(20px);border-right:1px solid rgba(255,255,255,.5);display:flex;flex-direction:column;align-items:center;padding:24px 0;flex-shrink:0;z-index:20;}
+.s-logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--indigo),var(--violet));display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(79,70,229,.35);margin-bottom:36px;animation:flt 3s ease-in-out infinite;}
+@keyframes flt{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.s-nav{flex:1;display:flex;flex-direction:column;gap:6px;width:100%;padding:0 10px;}
+.s-btn{width:50px;height:50px;border-radius:14px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;margin:0 auto;transition:all .25s;color:var(--s400);background:transparent;text-decoration:none;position:relative;}
+.s-btn:hover{background:rgba(255,255,255,.7);color:var(--indigo);}
+.s-btn.active{background:var(--indigo);color:#fff;box-shadow:0 6px 18px rgba(79,70,229,.35);}
+.s-tip{position:absolute;left:calc(100% + 14px);background:var(--s800);color:#fff;padding:5px 11px;border-radius:8px;font-size:11px;font-weight:700;white-space:nowrap;pointer-events:none;opacity:0;transform:translateX(-4px);transition:all .2s;}
+.s-btn:hover .s-tip{opacity:1;transform:translateX(0);}
+.s-avatar{margin-top:auto;padding:3px;border-radius:50%;background:linear-gradient(135deg,var(--amber),#ec4899);cursor:pointer;transition:transform .2s;}
+.s-avatar:hover{transform:scale(1.08);}
+.s-avatar img{width:42px;height:42px;border-radius:50%;border:2px solid #fff;display:block;}
+.main{flex:1;overflow-y:auto;padding:0 36px 80px;}
+header{padding:32px 0 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;}
+.h-title{font-size:30px;font-weight:800;color:var(--s800);letter-spacing:-.5px;}
+.h-sub{font-size:13px;color:var(--s500);font-weight:500;margin-top:3px;}
+
+/* TABS */
+.stab-wrap{display:flex;gap:0;background:rgba(255,255,255,.6);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.7);border-radius:14px;padding:4px;width:fit-content;margin-bottom:24px;}
+.stab{padding:7px 20px;border-radius:10px;border:none;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;color:var(--s500);background:transparent;}
+.stab.active{background:var(--indigo);color:#fff;box-shadow:0 3px 10px rgba(79,70,229,.3);}
+
+/* SECTION */
+.sset-section{display:none;}.sset-section.active{display:block;}
+.set-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:22px;}
+.set-card{background:rgba(255,255,255,.78);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.6);border-radius:22px;padding:22px;box-shadow:0 4px 18px rgba(0,0,0,.05);}
+.set-card-title{font-size:14px;font-weight:700;color:var(--s800);margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.set-full{grid-column:span 2;}
+
+/* IOT LIST */
+.iot-list{display:flex;flex-direction:column;gap:0;}
+.iot-row{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid rgba(226,232,240,.5);}
+.iot-row:last-child{border-bottom:none;}
+.iot-status-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.dot-on{background:var(--emerald);box-shadow:0 0 6px rgba(16,185,129,.5);}
+.dot-off{background:var(--s400);}
+.dot-err{background:var(--rose);box-shadow:0 0 6px rgba(244,63,94,.5);animation:pulse 1.5s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.iot-info{flex:1;}
+.iot-name{font-size:13px;font-weight:700;color:var(--s800);}
+.iot-meta{font-size:11px;color:var(--s400);margin-top:2px;}
+
+/* TOGGLE */
+.toggle-wrap{position:relative;width:42px;height:24px;flex-shrink:0;}
+.toggle-wrap input{opacity:0;width:0;height:0;position:absolute;}
+.toggle-slider{position:absolute;inset:0;background:var(--s200);border-radius:100px;cursor:pointer;transition:background .3s;}
+.toggle-slider::before{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;background:#fff;border-radius:50%;transition:transform .3s;box-shadow:0 1px 4px rgba(0,0,0,.15);}
+.toggle-wrap input:checked + .toggle-slider{background:var(--emerald);}
+.toggle-wrap input:checked + .toggle-slider::before{transform:translateX(18px);}
+
+/* FORM */
+.form-group{margin-bottom:14px;}
+.form-label{font-size:12px;font-weight:700;color:var(--s600);margin-bottom:5px;display:block;}
+.form-input{width:100%;padding:10px 13px;border-radius:11px;border:1.5px solid var(--s200);font-family:inherit;font-size:13px;color:var(--s800);background:rgba(255,255,255,.8);outline:none;transition:border-color .2s;}
+.form-input:focus{border-color:var(--indigo);box-shadow:0 0 0 3px rgba(79,70,229,.1);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.form-select{width:100%;padding:10px 13px;border-radius:11px;border:1.5px solid var(--s200);font-family:inherit;font-size:13px;color:var(--s800);background:rgba(255,255,255,.8);outline:none;cursor:pointer;}
+.form-hint{font-size:11px;color:var(--s400);margin-top:4px;}
+
+/* SLIDER */
+.range-wrap{margin-bottom:14px;}
+.range-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.range-lbl{font-size:12px;font-weight:700;color:var(--s600);}
+.range-val{font-size:14px;font-weight:800;color:var(--indigo);}
+input[type=range]{width:100%;height:6px;border-radius:100px;accent-color:var(--indigo);cursor:pointer;}
+
+/* BUTTONS */
+.btn-bar{display:flex;gap:10px;margin-top:22px;}
+.btn-primary{padding:11px 24px;border-radius:13px;border:none;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;background:var(--indigo);color:#fff;box-shadow:0 4px 14px rgba(79,70,229,.3);transition:all .2s;display:flex;align-items:center;gap:7px;}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(79,70,229,.4);}
+.btn-danger{padding:11px 20px;border-radius:13px;border:1.5px solid #fecdd3;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;background:rgba(254,202,202,.2);color:var(--rose);transition:all .2s;display:flex;align-items:center;gap:7px;}
+.btn-danger:hover{background:rgba(254,202,202,.5);}
+.btn-ghost-sm{padding:6px 13px;border-radius:9px;border:1.5px solid var(--s200);background:transparent;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;color:var(--s600);transition:all .2s;display:flex;align-items:center;gap:5px;}
+.btn-ghost-sm:hover{border-color:var(--indigo);color:var(--indigo);}
+
+/* PROFILE */
+.profile-card{display:flex;align-items:center;gap:18px;padding:20px 22px;background:rgba(255,255,255,.78);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.6);border-radius:22px;box-shadow:0 4px 18px rgba(0,0,0,.05);margin-bottom:22px;}
+.profile-avatar{width:64px;height:64px;border-radius:50%;border:3px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.1);}
+.profile-name{font-size:17px;font-weight:800;color:var(--s800);}
+.profile-role{font-size:12px;color:var(--s500);font-weight:500;margin-top:2px;}
+.profile-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;background:#ede9fe;color:#7c3aed;border-radius:7px;font-size:11px;font-weight:700;margin-top:6px;}
+.profile-actions{margin-left:auto;display:flex;gap:8px;}
+
+/* MODAL CONFIRM */
+.modal-ov{position:fixed;inset:0;background:rgba(15,23,42,.42);backdrop-filter:blur(7px);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s;}
+.modal-ov.open{opacity:1;pointer-events:all;}
+.modal-box{background:rgba(255,255,255,.97);border:1px solid rgba(255,255,255,.8);border-radius:26px;padding:32px;max-width:360px;width:92%;transform:scale(.92);transition:transform .3s cubic-bezier(.4,0,.2,1);box-shadow:0 22px 55px rgba(0,0,0,.15);text-align:center;}
+.modal-ov.open .modal-box{transform:scale(1);}
+.modal-icon-sm{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;}
+.modal-title{font-size:18px;font-weight:800;color:var(--s800);margin-bottom:6px;}
+.modal-desc{font-size:13px;color:var(--s500);line-height:1.6;margin-bottom:22px;}
+.modal-btns{display:flex;gap:10px;}
+.modal-btn-can{flex:1;padding:11px;border-radius:12px;border:1.5px solid var(--s200);background:transparent;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;color:var(--s600);transition:all .2s;}
+.modal-btn-can:hover{border-color:var(--s400);}
+.modal-btn-ok{flex:2;padding:11px;border-radius:12px;border:none;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;}
+
+/* TOAST */
+.toast-wrap{position:fixed;bottom:24px;right:24px;z-index:300;display:flex;flex-direction:column;gap:8px;}
+.toast{background:var(--s800);color:#fff;padding:11px 18px;border-radius:12px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:8px;box-shadow:0 7px 26px rgba(0,0,0,.2);animation:tIn .3s cubic-bezier(.4,0,.2,1) forwards;}
+.toast.success{border-left:4px solid var(--emerald);}.toast.info{border-left:4px solid var(--indigo);}.toast.warn{border-left:4px solid var(--amber);}
+@keyframes tIn{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes tOut{from{transform:translateX(0);opacity:1}to{transform:translateX(120%);opacity:0}}
+.toast.out{animation:tOut .3s ease forwards;}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="s-logo"><i data-lucide="zap" style="color:#fff;width:22px;height:22px;"></i></div>
+  <nav class="s-nav">
+    <a href="index.html" class="s-btn"><i data-lucide="layout-dashboard" style="width:20px;height:20px;"></i><span class="s-tip">Dashboard</span></a>
+    <a href="jadwal.html" class="s-btn"><i data-lucide="calendar-clock" style="width:20px;height:20px;"></i><span class="s-tip">Jadwal</span></a>
+    <a href="analitik.html" class="s-btn"><i data-lucide="bar-chart-3" style="width:20px;height:20px;"></i><span class="s-tip">Analitik</span></a>
+    <a href="pengaturan.html" class="s-btn active"><i data-lucide="settings" style="width:20px;height:20px;"></i><span class="s-tip">Pengaturan</span></a>
+  </nav>
+  <div class="s-avatar" onclick="toast('Profil: Admin Kampus – IoT Manager','info')">
+    <img src="https://ui-avatars.com/api/?name=Admin+Kampus&background=fff&color=4f46e5" alt="Profile">
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <header>
+    <div>
+      <div class="h-title">Pengaturan Sistem</div>
+      <div class="h-sub">Konfigurasi IoT, notifikasi & akun · Universitas Pakuan</div>
+    </div>
+    <button class="btn-primary" onclick="saveAll()"><i data-lucide="save" style="width:14px;height:14px;"></i> Simpan Semua</button>
+  </header>
+
+  <!-- SETTING TABS -->
+  <div class="stab-wrap">
+    <button class="stab active" onclick="switchTab('iot',this)">IoT Node</button>
+    <button class="stab" onclick="switchTab('alert',this)">Alert & Threshold</button>
+    <button class="stab" onclick="switchTab('notif',this)">Notifikasi</button>
+    <button class="stab" onclick="switchTab('akun',this)">Akun</button>
+  </div>
+
+  <!-- ===== IOT NODE ===== -->
+  <div class="sset-section active" id="sec-iot">
+    <div class="set-grid">
+      <div class="set-card set-full">
+        <div class="set-card-title"><i data-lucide="cpu" style="width:16px;height:16px;color:var(--indigo);"></i> Daftar IoT Node</div>
+        <div class="iot-list" id="iotList">
+          <!-- rendered by JS -->
+        </div>
+        <div class="btn-bar" style="margin-top:16px;border-top:1px solid var(--s200);padding-top:14px;">
+          <button class="btn-ghost-sm" onclick="toast('Scan IoT node baru sedang berjalan…','info')"><i data-lucide="scan" style="width:12px;height:12px;"></i> Scan Node Baru</button>
+          <button class="btn-ghost-sm" onclick="toast('Data node disegarkan dari server','info')"><i data-lucide="refresh-cw" style="width:12px;height:12px;"></i> Refresh</button>
+        </div>
+      </div>
+
+      <div class="set-card">
+        <div class="set-card-title"><i data-lucide="wifi" style="width:16px;height:16px;color:var(--emerald);"></i> Konfigurasi MAC Scanner</div>
+        <div class="form-group">
+          <label class="form-label">Interval Scan (detik)</label>
+          <input type="number" class="form-input" id="macInterval" value="30" min="5" max="300">
+          <div class="form-hint">Lebih kecil = lebih akurat, lebih boros baterai</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Threshold Minimum Device</label>
+          <input type="number" class="form-input" id="macThreshold" value="1" min="0" max="10">
+          <div class="form-hint">Di bawah angka ini, sistem dianggap kosong</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Whitelist MAC (admin/petugas)</label>
+          <input type="text" class="form-input" id="macWhitelist" placeholder="AA:BB:CC:11:22:33, ...">
+          <div class="form-hint">MAC yang diabaikan dalam penghitungan kehadiran</div>
+        </div>
+        <button class="btn-primary" style="margin-top:4px;" onclick="saveMac()"><i data-lucide="save" style="width:13px;height:13px;"></i> Simpan</button>
+      </div>
+
+      <div class="set-card">
+        <div class="set-card-title"><i data-lucide="server" style="width:16px;height:16px;color:var(--violet);"></i> Koneksi Server MQTT</div>
+        <div class="form-group">
+          <label class="form-label">Broker URL</label>
+          <input type="text" class="form-input" id="mqttUrl" value="mqtt://broker.unpak.ac.id:1883">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Username</label>
+            <input type="text" class="form-input" id="mqttUser" value="iot-admin">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input type="password" class="form-input" id="mqttPass" value="••••••••">
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:4px;">
+          <button class="btn-ghost-sm" onclick="testMqtt()"><i data-lucide="zap" style="width:12px;height:12px;"></i> Test Koneksi</button>
+          <button class="btn-primary" onclick="saveMqtt()"><i data-lucide="save" style="width:13px;height:13px;"></i> Simpan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ALERT & THRESHOLD ===== -->
+  <div class="sset-section" id="sec-alert">
+    <div class="set-grid">
+      <div class="set-card">
+        <div class="set-card-title"><i data-lucide="sliders-horizontal" style="width:16px;height:16px;color:var(--amber);"></i> Threshold Daya</div>
+        <div class="range-wrap">
+          <div class="range-top"><span class="range-lbl">Batas Anomali AC (kW)</span><span class="range-val" id="acVal">3.0 kW</span></div>
+          <input type="range" min="0.5" max="10" step="0.5" value="3" oninput="document.getElementById('acVal').textContent=this.value+' kW'">
+        </div>
+        <div class="range-wrap">
+          <div class="range-top"><span class="range-lbl">Batas Anomali Lampu (W)</span><span class="range-val" id="lampVal">500 W</span></div>
+          <input type="range" min="50" max="2000" step="50" value="500" oninput="document.getElementById('lampVal').textContent=this.value+' W'">
+        </div>
+        <div class="range-wrap">
+          <div class="range-top"><span class="range-lbl">Durasi Toleransi (menit)</span><span class="range-val" id="durVal">15 mnt</span></div>
+          <input type="range" min="1" max="60" step="1" value="15" oninput="document.getElementById('durVal').textContent=this.value+' mnt'">
+          <div class="form-hint">Waktu tunggu sebelum anomali dicatat setelah jadwal berakhir</div>
+        </div>
+        <button class="btn-primary" style="margin-top:8px;" onclick="saveThreshold()"><i data-lucide="save" style="width:13px;height:13px;"></i> Simpan Threshold</button>
+      </div>
+
+      <div class="set-card">
+        <div class="set-card-title"><i data-lucide="thermometer" style="width:16px;height:16px;color:var(--rose);"></i> Threshold Suhu</div>
+        <div class="range-wrap">
+          <div class="range-top"><span class="range-lbl">Suhu AC Optimal (°C)</span><span class="range-val" id="tempOptVal">24°C</span></div>
+          <input type="range" min="16" max="30" step="1" value="24" oninput="document.getElementById('tempOptVal').textContent=this.value+'°C'">
+        </div>
+        <div class="range-wrap">
+          <div class="range-top"><span class="range-lbl">Batas Suhu Tinggi (°C)</span><span class="range-val" id="tempHighVal">28°C</span></div>
+          <input type="range" min="20" max="35" step="1" value="28" oninput="document.getElementById('tempHighVal').textContent=this.value+'°C'">
+        </div>
+        <div class="form-group" style="margin-top:8px;">
+          <label class="form-label">Aksi Otomatis saat Threshold Tercapai</label>
+          <select class="form-select" id="tempAction">
+            <option>Kirim notifikasi saja</option>
+            <option>Sesuaikan setpoint AC otomatis</option>
+            <option>Matikan AC, kirim alert</option>
+          </select>
+        </div>
+        <button class="btn-primary" style="margin-top:8px;" onclick="toast('Pengaturan suhu disimpan','success')"><i data-lucide="save" style="width:13px;height:13px;"></i> Simpan</button>
+      </div>
+
+      <div class="set-card set-full">
+        <div class="set-card-title"><i data-lucide="robot" style="width:16px;height:16px;color:var(--indigo);"></i> Aturan Otomasi</div>
+        <div id="ruleList" style="display:flex;flex-direction:column;gap:10px;"></div>
+        <button class="btn-ghost-sm" style="margin-top:14px;" onclick="addRule()"><i data-lucide="plus" style="width:12px;height:12px;"></i> Tambah Aturan Baru</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== NOTIFIKASI ===== -->
+  <div class="sset-section" id="sec-notif">
+    <div class="set-grid">
+      <div class="set-card">
+        <div class="set-card-title"><i data-lucide="bell" style="width:16px;height:16px;color:var(--indigo);"></i> Saluran Notifikasi</div>
+        <div id="notifChannels" style="display:flex;flex-direction:column;gap:0;">
+          <!-- rendered by JS -->
+        </div>
+      </div>
+      <div class="set-card">
+        <div class="set-card-title"><i data-lucide="mail" style="width:16px;height:16px;color:var(--violet);"></i> Email & WhatsApp</div>
+        <div class="form-group">
+          <label class="form-label">Email Penerima (pisahkan koma)</label>
+          <input type="email" class="form-input" id="notifEmail" value="admin@unpak.ac.id, energi@unpak.ac.id">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nomor WhatsApp (format: 628xx)</label>
+          <input type="text" class="form-input" id="notifWa" value="628123456789">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Waktu Diam (jam)</label>
+          <div class="form-row">
+            <input type="time" class="form-input" id="quietStart" value="22:00">
+            <input type="time" class="form-input" id="quietEnd" value="06:00">
+          </div>
+          <div class="form-hint">Tidak ada notifikasi di luar jam ini, kecuali darurat</div>
+        </div>
+        <button class="btn-primary" onclick="saveNotif()"><i data-lucide="send" style="width:13px;height:13px;"></i> Simpan & Uji Kirim</button>
+      </div>
+
+      <div class="set-card set-full">
+        <div class="set-card-title"><i data-lucide="filter" style="width:16px;height:16px;color:var(--emerald);"></i> Jenis Notifikasi yang Aktif</div>
+        <div id="notifTypes" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== AKUN ===== -->
+  <div class="sset-section" id="sec-akun">
+    <div class="profile-card">
+      <img src="https://ui-avatars.com/api/?name=Admin+Kampus&background=4f46e5&color=fff&size=128" class="profile-avatar" alt="Profile">
+      <div>
+        <div class="profile-name">Admin Kampus</div>
+        <div class="profile-role">Universitas Pakuan · IoT Energy Manager</div>
+        <div class="profile-badge"><i data-lucide="shield-check" style="width:11px;height:11px;"></i> Administrator</div>
+      </div>
+      <div class="profile-actions">
+        <button class="btn-ghost-sm" onclick="toast('Foto profil diperbarui','success')"><i data-lucide="camera" style="width:12px;height:12px;"></i> Ganti Foto</button>
+      </div>
+    </div>
+
+    <div class="set-grid">
+      <div class="set-card">
+        <div class="set-card-title"><i data-lucide="user" style="width:16px;height:16px;color:var(--indigo);"></i> Informasi Akun</div>
+        <div class="form-group">
+          <label class="form-label">Nama Lengkap</label>
+          <input type="text" class="form-input" id="accName" value="Admin Kampus">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-input" id="accEmail" value="admin@unpak.ac.id">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Jabatan</label>
+          <input type="text" class="form-input" id="accRole" value="IoT Energy Manager">
+        </div>
+        <button class="btn-primary" onclick="saveAccount()"><i data-lucide="save" style="width:13px;height:13px;"></i> Simpan Profil</button>
+      </div>
+
+      <div class="set-card">
+        <div class="set-card-title"><i data-lucide="key" style="width:16px;height:16px;color:var(--amber);"></i> Keamanan</div>
+        <div class="form-group">
+          <label class="form-label">Password Saat Ini</label>
+          <input type="password" class="form-input" id="passOld" placeholder="Masukkan password lama">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password Baru</label>
+          <input type="password" class="form-input" id="passNew" placeholder="Min. 8 karakter">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Konfirmasi Password Baru</label>
+          <input type="password" class="form-input" id="passConf" placeholder="Ulangi password baru">
+        </div>
+        <div style="display:flex;gap:8px;margin-top:4px;">
+          <button class="btn-primary" onclick="changePass()"><i data-lucide="shield" style="width:13px;height:13px;"></i> Ganti Password</button>
+          <button class="btn-danger" onclick="openReset()"><i data-lucide="log-out" style="width:13px;height:13px;"></i> Logout</button>
+        </div>
+      </div>
+
+      <div class="set-card set-full">
+        <div class="set-card-title"><i data-lucide="database" style="width:16px;height:16px;color:var(--rose);"></i> Zona Berbahaya</div>
+        <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+          <div style="flex:1;min-width:240px;">
+            <div style="font-size:13px;font-weight:700;color:var(--s800);margin-bottom:3px;">Reset Seluruh Pengaturan</div>
+            <div style="font-size:12px;color:var(--s500);">Kembalikan semua pengaturan ke nilai bawaan pabrik. Aksi ini tidak bisa dibatalkan.</div>
+          </div>
+          <button class="btn-danger" onclick="openResetModal()"><i data-lucide="rotate-ccw" style="width:13px;height:13px;"></i> Reset ke Default</button>
+        </div>
+        <div style="height:1px;background:var(--s200);margin:14px 0;"></div>
+        <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+          <div style="flex:1;min-width:240px;">
+            <div style="font-size:13px;font-weight:700;color:var(--s800);margin-bottom:3px;">Hapus Semua Log Anomali</div>
+            <div style="font-size:12px;color:var(--s500);">Menghapus seluruh riwayat log anomali dari database. Tidak dapat dipulihkan.</div>
+          </div>
+          <button class="btn-danger" onclick="openClearLog()"><i data-lucide="trash-2" style="width:13px;height:13px;"></i> Hapus Log</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-ov" id="confirmModal">
+  <div class="modal-box">
+    <div class="modal-icon-sm" id="confIcon"></div>
+    <div class="modal-title" id="confTitle">Konfirmasi</div>
+    <div class="modal-desc" id="confDesc">Apakah Anda yakin?</div>
+    <div class="modal-btns">
+      <button class="modal-btn-can" onclick="closeConfirm()">Batal</button>
+      <button class="modal-btn-ok" id="confOk">Ya, Lanjutkan</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+lucide.createIcons();
+
+// ===== TABS =====
+function switchTab(id, btn) {
+  document.querySelectorAll('.sset-section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.stab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ===== IOT NODES =====
+const nodes = [
+  {id:'NODE-001',room:'CV-4 (Marcomm)',ip:'192.168.1.101',status:'on',fw:'v2.3.1',last:'2 menit lalu'},
+  {id:'NODE-002',room:'CIII-3 (Innovation)',ip:'192.168.1.102',status:'err',fw:'v2.3.1',last:'23 menit lalu'},
+  {id:'NODE-003',room:'BIV-6 (UI/UX Prak)',ip:'192.168.1.103',status:'off',fw:'v2.3.0',last:'1 jam lalu'},
+  {id:'NODE-004',room:'AII-1 (Rektorat)',ip:'192.168.1.104',status:'on',fw:'v2.3.1',last:'5 menit lalu'},
+  {id:'NODE-005',room:'DI-2 (Lab Komputer)',ip:'192.168.1.105',status:'on',fw:'v2.3.1',last:'1 menit lalu'},
+];
+const statusEm = {on:'dot-on',err:'dot-err',off:'dot-off'};
+const statusLbl = {on:'Online',err:'Error',off:'Offline'};
+
+function renderIot() {
+  document.getElementById('iotList').innerHTML = nodes.map((n,i) => `
+    <div class="iot-row">
+      <span class="iot-status-dot ${statusEm[n.status]}"></span>
+      <div class="iot-info">
+        <div class="iot-name">${n.id} – ${n.room}</div>
+        <div class="iot-meta">${n.ip} · FW ${n.fw} · Aktif ${n.last}</div>
+      </div>
+      <span style="font-size:11px;font-weight:700;color:${n.status==='on'?'#059669':n.status==='err'?'#e11d48':'#94a3b8'};">${statusLbl[n.status]}</span>
+      <label class="toggle-wrap" title="Toggle relay ${n.id}">
+        <input type="checkbox" ${n.status==='on'?'checked':''} onchange="toggleNode(${i},this)">
+        <span class="toggle-slider"></span>
+      </label>
+      <button class="btn-ghost-sm" onclick="toast('Firmware ${n.id} diperbarui ke v2.3.1','success')"><i data-lucide="upload-cloud" style="width:11px;height:11px;"></i> Update FW</button>
+    </div>`).join('');
+  lucide.createIcons();
+}
+
+function toggleNode(idx, chk) {
+  const n = nodes[idx];
+  const prev = n.status;
+  n.status = chk.checked ? 'on' : 'off';
+  toast(`${n.id} relay ${chk.checked?'diaktifkan':'dinonaktifkan'}`,'success');
+  setTimeout(renderIot, 400);
+}
+
+// ===== NOTIF CHANNELS =====
+const channels = [
+  {name:'Notifikasi Browser',icon:'monitor',on:true},
+  {name:'Email',icon:'mail',on:true},
+  {name:'WhatsApp',icon:'message-circle',on:false},
+  {name:'Telegram Bot',icon:'send',on:false},
+];
+const notifTypes = [
+  {name:'Anomali Daya',on:true},{name:'Jadwal Berakhir',on:true},
+  {name:'Sinkronisasi SIMAK',on:false},{name:'Update Firmware',on:false},
+  {name:'Koneksi Node Putus',on:true},{name:'Laporan Mingguan',on:true},
+];
+const rules = [
+  {cond:'Jadwal SIMAK berakhir + 0 device',action:'Kirim alert & tunggu 15 menit',active:true},
+  {cond:'Daya > threshold & ruang kosong',action:'Force cut power',active:true},
+  {cond:'Suhu > 28°C selama 30 menit',action:'Sesuaikan setpoint AC',active:false},
+];
+
+function renderNotif() {
+  document.getElementById('notifChannels').innerHTML = channels.map((c,i) => `
+    <div class="iot-row">
+      <div style="width:34px;height:34px;border-radius:10px;background:#ede9fe;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i data-lucide="${c.icon}" style="width:15px;height:15px;color:#7c3aed;"></i></div>
+      <div class="iot-info"><div class="iot-name">${c.name}</div><div class="iot-meta">${c.on?'Aktif':'Nonaktif'}</div></div>
+      <label class="toggle-wrap">
+        <input type="checkbox" ${c.on?'checked':''} onchange="channels[${i}].on=this.checked;toast('${c.name} '+(this.checked?'diaktifkan':'dinonaktifkan'),'info')">
+        <span class="toggle-slider"></span>
+      </label>
+    </div>`).join('');
+  document.getElementById('notifTypes').innerHTML = notifTypes.map((t,i) => `
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:rgba(255,255,255,.7);border-radius:12px;border:1px solid rgba(226,232,240,.5);">
+      <span style="font-size:12px;font-weight:600;color:var(--s700);">${t.name}</span>
+      <label class="toggle-wrap">
+        <input type="checkbox" ${t.on?'checked':''} onchange="notifTypes[${i}].on=this.checked;toast('Notifikasi ${t.name} '+(this.checked?'diaktifkan':'dinonaktifkan'),'info')">
+        <span class="toggle-slider"></span>
+      </label>
+    </div>`).join('');
+  lucide.createIcons();
+}
+
+function renderRules() {
+  document.getElementById('ruleList').innerHTML = rules.map((r,i) => `
+    <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:rgba(255,255,255,.7);border-radius:14px;border:1px solid rgba(226,232,240,.5);">
+      <label class="toggle-wrap"><input type="checkbox" ${r.active?'checked':''} onchange="rules[${i}].active=this.checked;toast('Aturan '+(this.checked?'diaktifkan':'dinonaktifkan'),'info')"><span class="toggle-slider"></span></label>
+      <div style="flex:1;">
+        <div style="font-size:13px;font-weight:700;color:var(--s800);">Jika: ${r.cond}</div>
+        <div style="font-size:11px;color:var(--s500);margin-top:2px;">Maka: ${r.action}</div>
+      </div>
+      <button class="btn-ghost-sm" onclick="toast('Aturan dihapus','warn');this.closest('div').remove()"><i data-lucide="trash-2" style="width:11px;height:11px;color:#f43f5e;"></i></button>
+    </div>`).join('');
+  lucide.createIcons();
+}
+
+function addRule() {
+  rules.push({cond:'Kondisi baru',action:'Aksi baru',active:false});
+  renderRules();
+  toast('Aturan baru ditambahkan – klik untuk mengedit','info');
+}
+
+// ===== SAVE HANDLERS =====
+function saveMac(){toast('Pengaturan MAC Scanner disimpan','success');}
+function saveMqtt(){toast('Koneksi MQTT disimpan','success');}
+function saveThreshold(){toast('Threshold daya disimpan','success');}
+function saveNotif(){toast('Pengaturan notifikasi disimpan, uji kirim dikirim','success');}
+function saveAccount(){toast('Profil akun diperbarui','success');}
+function testMqtt(){
+  toast('Menguji koneksi ke broker MQTT…','info');
+  setTimeout(()=>toast('Koneksi MQTT berhasil! Latensi: 24ms','success'),1500);
+}
+function changePass(){
+  const o=document.getElementById('passOld').value,n=document.getElementById('passNew').value,c=document.getElementById('passConf').value;
+  if(!o){toast('Masukkan password saat ini','warn');return;}
+  if(n.length<8){toast('Password baru minimal 8 karakter','warn');return;}
+  if(n!==c){toast('Konfirmasi password tidak sesuai','warn');return;}
+  toast('Password berhasil diubah','success');
+  document.getElementById('passOld').value='';document.getElementById('passNew').value='';document.getElementById('passConf').value='';
+}
+function saveAll(){
+  ['passOld','passNew','passConf'].forEach(id=>{}); // skip password fields
+  toast('Semua perubahan pengaturan disimpan','success');
+}
+
+// CONFIRM MODAL
+let confirmCb = null;
+function showConfirm(title, desc, okLabel, okColor, cb) {
+  document.getElementById('confTitle').textContent = title;
+  document.getElementById('confDesc').textContent = desc;
+  document.getElementById('confIcon').innerHTML = `<i data-lucide="alert-triangle" style="width:28px;height:28px;color:${okColor};"></i>`;
+  document.getElementById('confIcon').style.background = okColor+'22';
+  const btn = document.getElementById('confOk');
+  btn.textContent = okLabel; btn.style.background = okColor; btn.style.color = '#fff'; btn.style.border = 'none'; btn.style.fontFamily = 'inherit'; btn.style.fontSize = '13px'; btn.style.fontWeight = '700'; btn.style.borderRadius = '12px'; btn.style.padding = '11px'; btn.style.cursor = 'pointer';
+  confirmCb = cb;
+  btn.onclick = ()=>{ closeConfirm(); cb(); };
+  document.getElementById('confirmModal').classList.add('open');
+  lucide.createIcons();
+}
+function closeConfirm(){document.getElementById('confirmModal').classList.remove('open');}
+function openReset(){showConfirm('Yakin ingin logout?','Sesi aktif akan diakhiri. Anda perlu login kembali.','Ya, Logout','#e11d48',()=>toast('Logout berhasil. Sesi diakhiri.','info'));}
+function openResetModal(){showConfirm('Reset ke Default?','Semua pengaturan IoT, threshold, dan notifikasi akan dikembalikan ke nilai bawaan. Aksi ini TIDAK bisa dibatalkan.','Ya, Reset Sekarang','#e11d48',()=>toast('Pengaturan berhasil direset ke default','success'));}
+function openClearLog(){showConfirm('Hapus Semua Log?','Seluruh riwayat anomali akan dihapus permanen dari database.','Ya, Hapus Log','#e11d48',()=>toast('Semua log anomali berhasil dihapus','success'));}
+
+function toast(msg,type='info'){
+  const w=document.getElementById('toastWrap');const t=document.createElement('div');
+  const icons={success:'check-circle',info:'info',warn:'alert-triangle'};
+  t.className=`toast ${type}`;t.innerHTML=`<i data-lucide="${icons[type]||'info'}" style="width:14px;height:14px;flex-shrink:0;"></i>${msg}`;
+  w.appendChild(t);lucide.createIcons();
+  setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),350);},3200);
+}
+
+renderIot(); renderNotif(); renderRules();
+</script>
+</body>
+</html>

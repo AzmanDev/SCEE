@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analitik – Smart Campus Energy</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root{--indigo:#4f46e5;--violet:#7c3aed;--rose:#f43f5e;--amber:#f59e0b;--emerald:#10b981;--s900:#0f172a;--s800:#1e293b;--s700:#334155;--s600:#475569;--s500:#64748b;--s400:#94a3b8;--s200:#e2e8f0;--s100:#f1f5f9;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:#f1f5f9;background-image:radial-gradient(at 0% 0%,rgba(79,70,229,.15) 0,transparent 50%),radial-gradient(at 100% 0%,rgba(124,58,237,.15) 0,transparent 50%),radial-gradient(at 100% 100%,rgba(236,72,153,.15) 0,transparent 50%),radial-gradient(at 0% 100%,rgba(16,185,129,.15) 0,transparent 50%);background-attachment:fixed;color:var(--s800);height:100vh;display:flex;overflow:hidden;}
+::-webkit-scrollbar{width:0;}
+.sidebar{width:84px;background:rgba(255,255,255,.6);backdrop-filter:blur(20px);border-right:1px solid rgba(255,255,255,.5);display:flex;flex-direction:column;align-items:center;padding:24px 0;flex-shrink:0;z-index:20;}
+.s-logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--indigo),var(--violet));display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(79,70,229,.35);margin-bottom:36px;animation:flt 3s ease-in-out infinite;}
+@keyframes flt{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.s-nav{flex:1;display:flex;flex-direction:column;gap:6px;width:100%;padding:0 10px;}
+.s-btn{width:50px;height:50px;border-radius:14px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;margin:0 auto;transition:all .25s;color:var(--s400);background:transparent;text-decoration:none;position:relative;}
+.s-btn:hover{background:rgba(255,255,255,.7);color:var(--indigo);}
+.s-btn.active{background:var(--indigo);color:#fff;box-shadow:0 6px 18px rgba(79,70,229,.35);}
+.s-tip{position:absolute;left:calc(100% + 14px);background:var(--s800);color:#fff;padding:5px 11px;border-radius:8px;font-size:11px;font-weight:700;white-space:nowrap;pointer-events:none;opacity:0;transform:translateX(-4px);transition:all .2s;}
+.s-btn:hover .s-tip{opacity:1;transform:translateX(0);}
+.s-avatar{margin-top:auto;padding:3px;border-radius:50%;background:linear-gradient(135deg,var(--amber),#ec4899);cursor:pointer;transition:transform .2s;}
+.s-avatar:hover{transform:scale(1.08);}
+.s-avatar img{width:42px;height:42px;border-radius:50%;border:2px solid #fff;display:block;}
+.main{flex:1;overflow-y:auto;padding:0 36px 80px;}
+header{padding:32px 0 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;}
+.h-title{font-size:30px;font-weight:800;color:var(--s800);letter-spacing:-.5px;}
+.h-sub{font-size:13px;color:var(--s500);font-weight:500;margin-top:3px;}
+.glass-card{background:rgba(255,255,255,.75);backdrop-filter:blur(28px);border:1px solid rgba(255,255,255,.6);border-radius:24px;box-shadow:0 6px 24px rgba(0,0,0,.05);}
+
+/* PERIOD TABS */
+.period-tabs{display:flex;gap:4px;background:rgba(255,255,255,.6);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.7);border-radius:14px;padding:4px;width:fit-content;margin-bottom:22px;}
+.period-tab{padding:7px 18px;border-radius:10px;border:none;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;color:var(--s500);background:transparent;}
+.period-tab.active{background:var(--indigo);color:#fff;box-shadow:0 3px 10px rgba(79,70,229,.3);}
+
+/* KPI ROW */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+.kpi-mini{background:rgba(255,255,255,.78);backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,.6);border-radius:20px;padding:18px 20px;box-shadow:0 4px 16px rgba(0,0,0,.04);transition:transform .3s,box-shadow .3s;}
+.kpi-mini:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(79,70,229,.08);}
+.kpi-ico{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;}
+.kpi-lbl{font-size:11px;color:var(--s500);font-weight:500;}
+.kpi-num{font-size:24px;font-weight:800;color:var(--s800);margin-top:3px;}
+.kpi-num span{font-size:13px;font-weight:500;color:var(--s400);}
+.kpi-trend{font-size:11px;font-weight:700;margin-top:4px;}
+.trend-up{color:#059669;}.trend-dn{color:var(--rose);}
+
+/* MAIN CHART */
+.chart-card{background:rgba(255,255,255,.78);backdrop-filter:blur(26px);border:1px solid rgba(255,255,255,.6);border-radius:24px;padding:24px;box-shadow:0 6px 24px rgba(0,0,0,.05);margin-bottom:22px;}
+.chart-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;}
+.chart-title{font-size:16px;font-weight:700;color:var(--s800);}
+.chart-legend{display:flex;gap:16px;align-items:center;}
+.leg-item{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--s500);}
+.leg-dot{width:8px;height:8px;border-radius:50%;}
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:180px;position:relative;padding-top:32px;}
+.bar-col{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;cursor:pointer;position:relative;}
+.bar-inner{width:100%;border-radius:8px 8px 0 0;transition:all .3s;position:relative;}
+.bar-inner.b-indigo{background:linear-gradient(180deg,#818cf8,var(--indigo));}
+.bar-inner.b-rose{background:linear-gradient(180deg,#fb7185,var(--rose));}
+.bar-inner.b-dim{background:#e0e7ff;opacity:.7;}
+.bar-inner.b-dim:hover{opacity:1;}
+.bar-lbl{font-size:10px;font-weight:700;color:var(--s400);}
+.bar-lbl.b-act{color:var(--indigo);}
+.bar-hover{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--s800);color:#fff;padding:4px 9px;border-radius:7px;font-size:10px;font-weight:700;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s;}
+.bar-col:hover .bar-hover{opacity:1;}
+.y-lines{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:32px 0 22px;}
+.y-line{width:100%;border-top:1px dashed rgba(148,163,184,.25);}
+
+/* TWO COL */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:22px;}
+
+/* ANOMALY LOG */
+.log-card{background:rgba(255,255,255,.78);backdrop-filter:blur(26px);border:1px solid rgba(255,255,255,.6);border-radius:24px;padding:22px;box-shadow:0 6px 24px rgba(0,0,0,.05);}
+.log-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+.log-title{font-size:15px;font-weight:700;color:var(--s800);}
+.log-item{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid rgba(226,232,240,.5);cursor:pointer;transition:background .15s;border-radius:10px;padding-left:6px;}
+.log-item:hover{background:rgba(79,70,229,.04);}
+.log-item:last-child{border-bottom:none;}
+.log-ico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.log-text{flex:1;}
+.log-text b{font-size:13px;color:var(--s800);display:block;margin-bottom:2px;}
+.log-text p{font-size:11px;color:var(--s500);}
+.log-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:6px;flex-shrink:0;margin-top:2px;}
+.log-time{font-size:10px;color:var(--s400);font-weight:600;white-space:nowrap;}
+
+/* PIE-LIKE (horizontal bar) */
+.dist-card{background:rgba(255,255,255,.78);backdrop-filter:blur(26px);border:1px solid rgba(255,255,255,.6);border-radius:24px;padding:22px;box-shadow:0 6px 24px rgba(0,0,0,.05);}
+.dist-bar{width:100%;height:14px;border-radius:100px;overflow:hidden;display:flex;margin:16px 0;}
+.dist-seg{height:100%;transition:flex .6s ease;}
+.dist-legend{display:flex;flex-direction:column;gap:10px;}
+.dist-leg-row{display:flex;align-items:center;justify-content:space-between;}
+.dist-leg-name{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--s700);}
+.dist-leg-pct{font-size:12px;font-weight:800;color:var(--s800);}
+.dist-sq{width:10px;height:10px;border-radius:3px;}
+
+/* HEADER BTNS */
+.head-actions{display:flex;gap:8px;}
+.btn-act{padding:9px 18px;border-radius:12px;border:none;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;transition:all .2s;}
+.btn-indigo{background:var(--indigo);color:#fff;box-shadow:0 4px 14px rgba(79,70,229,.3);}
+.btn-indigo:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(79,70,229,.4);}
+.btn-ghost{background:rgba(255,255,255,.8);color:var(--s600);border:1.5px solid var(--s200);}
+.btn-ghost:hover{border-color:var(--indigo);color:var(--indigo);}
+
+/* TOAST */
+.toast-wrap{position:fixed;bottom:24px;right:24px;z-index:300;display:flex;flex-direction:column;gap:8px;}
+.toast{background:var(--s800);color:#fff;padding:11px 18px;border-radius:12px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:8px;box-shadow:0 7px 26px rgba(0,0,0,.2);animation:tIn .3s cubic-bezier(.4,0,.2,1) forwards;}
+.toast.success{border-left:4px solid var(--emerald);}.toast.info{border-left:4px solid var(--indigo);}.toast.warn{border-left:4px solid var(--amber);}
+@keyframes tIn{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes tOut{from{transform:translateX(0);opacity:1}to{transform:translateX(120%);opacity:0}}
+.toast.out{animation:tOut .3s ease forwards;}
+
+/* FILTER DROPDOWN */
+.filter-wrap{position:relative;}
+.filter-menu{position:absolute;top:calc(100% + 6px);right:0;background:rgba(255,255,255,.97);backdrop-filter:blur(20px);border:1px solid rgba(226,232,240,.9);border-radius:14px;box-shadow:0 10px 32px rgba(0,0,0,.11);overflow:hidden;z-index:60;min-width:170px;transform:scale(.92);opacity:0;pointer-events:none;transition:all .15s;transform-origin:top right;}
+.filter-menu.open{transform:scale(1);opacity:1;pointer-events:all;}
+.f-item{padding:10px 15px;font-size:12px;font-weight:600;color:var(--s700);display:flex;align-items:center;gap:8px;cursor:pointer;transition:background .15s;}
+.f-item:hover{background:rgba(79,70,229,.06);color:var(--indigo);}
+.f-divider{height:1px;background:var(--s200);}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="s-logo"><i data-lucide="zap" style="color:#fff;width:22px;height:22px;"></i></div>
+  <nav class="s-nav">
+    <a href="index.html" class="s-btn"><i data-lucide="layout-dashboard" style="width:20px;height:20px;"></i><span class="s-tip">Dashboard</span></a>
+    <a href="jadwal.html" class="s-btn"><i data-lucide="calendar-clock" style="width:20px;height:20px;"></i><span class="s-tip">Jadwal</span></a>
+    <a href="analitik.html" class="s-btn active"><i data-lucide="bar-chart-3" style="width:20px;height:20px;"></i><span class="s-tip">Analitik</span></a>
+    <a href="pengaturan.html" class="s-btn"><i data-lucide="settings" style="width:20px;height:20px;"></i><span class="s-tip">Pengaturan</span></a>
+  </nav>
+  <div class="s-avatar" onclick="toast('Profil: Admin Kampus – IoT Manager','info')">
+    <img src="https://ui-avatars.com/api/?name=Admin+Kampus&background=fff&color=4f46e5" alt="Profile">
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <header>
+    <div>
+      <div class="h-title">Analitik Energi</div>
+      <div class="h-sub">Laporan konsumsi & efisiensi sistem · Universitas Pakuan</div>
+    </div>
+    <div class="head-actions">
+      <div class="filter-wrap">
+        <button class="btn-act btn-ghost" onclick="toggleFilter(event)"><i data-lucide="sliders-horizontal" style="width:14px;height:14px;"></i> Filter</button>
+        <div class="filter-menu" id="filterMenu">
+          <div class="f-item" onclick="toast('Filter: Semua Gedung','info');closeFilter()"><i data-lucide="building" style="width:13px;height:13px;"></i> Semua Gedung</div>
+          <div class="f-item" onclick="toast('Filter: Gedung C','info');closeFilter()"><i data-lucide="building-2" style="width:13px;height:13px;"></i> Gedung C (Innovation)</div>
+          <div class="f-item" onclick="toast('Filter: Gedung B','info');closeFilter()"><i data-lucide="building-2" style="width:13px;height:13px;"></i> Gedung B (Lab)</div>
+          <div class="f-divider"></div>
+          <div class="f-item" onclick="toast('Filter: Anomali saja','warn');closeFilter()"><i data-lucide="alert-triangle" style="width:13px;height:13px;color:#f43f5e;"></i> <span style="color:#f43f5e;">Anomali Saja</span></div>
+        </div>
+      </div>
+      <button class="btn-act btn-indigo" onclick="exportReport()"><i data-lucide="download" style="width:14px;height:14px;"></i> Ekspor PDF</button>
+    </div>
+  </header>
+
+  <!-- PERIOD TABS -->
+  <div class="period-tabs">
+    <button class="period-tab" onclick="setPeriod('Harian',this)">Harian</button>
+    <button class="period-tab active" onclick="setPeriod('Mingguan',this)">Mingguan</button>
+    <button class="period-tab" onclick="setPeriod('Bulanan',this)">Bulanan</button>
+    <button class="period-tab" onclick="setPeriod('Kuartalan',this)">Kuartalan</button>
+  </div>
+
+  <!-- KPI ROW -->
+  <div class="kpi-row">
+    <div class="kpi-mini">
+      <div class="kpi-ico" style="background:#ede9fe;"><i data-lucide="zap" style="width:18px;height:18px;color:#7c3aed;"></i></div>
+      <div class="kpi-lbl">Total Konsumsi</div>
+      <div class="kpi-num" id="kpiTotal">744 <span>kWh</span></div>
+      <div class="kpi-trend trend-dn" id="kpiTotalTrend">▲ +3.2% vs periode lalu</div>
+    </div>
+    <div class="kpi-mini">
+      <div class="kpi-ico" style="background:#d1fae5;"><i data-lucide="leaf" style="width:18px;height:18px;color:#059669;"></i></div>
+      <div class="kpi-lbl">Total Penghematan</div>
+      <div class="kpi-num" id="kpiSave">218 <span>kWh</span></div>
+      <div class="kpi-trend trend-up" id="kpiSaveTrend">▲ +14% vs periode lalu</div>
+    </div>
+    <div class="kpi-mini">
+      <div class="kpi-ico" style="background:#fff1f2;"><i data-lucide="alert-triangle" style="width:18px;height:18px;color:#f43f5e;"></i></div>
+      <div class="kpi-lbl">Total Anomali</div>
+      <div class="kpi-num" id="kpiAnomali">3 <span>kejadian</span></div>
+      <div class="kpi-trend trend-dn" id="kpiAnomaliTrend">▲ +1 vs periode lalu</div>
+    </div>
+    <div class="kpi-mini">
+      <div class="kpi-ico" style="background:#fffbeb;"><i data-lucide="cpu" style="width:18px;height:18px;color:#f59e0b;"></i></div>
+      <div class="kpi-lbl">Efisiensi Sistem</div>
+      <div class="kpi-num" id="kpiEfis">78 <span>%</span></div>
+      <div class="kpi-trend trend-up" id="kpiEfisTrend">▲ +5% vs periode lalu</div>
+    </div>
+  </div>
+
+  <!-- MAIN CHART -->
+  <div class="chart-card">
+    <div class="chart-header">
+      <div>
+        <div class="chart-title" id="chartTitle">Konsumsi Energi Mingguan</div>
+        <div style="font-size:11px;color:var(--s400);margin-top:2px;" id="chartSub">Senin – Sabtu, minggu ini</div>
+      </div>
+      <div class="chart-legend">
+        <div class="leg-item"><span class="leg-dot" style="background:var(--indigo);"></span>Konsumsi</div>
+        <div class="leg-item"><span class="leg-dot" style="background:var(--rose);"></span>Anomali</div>
+      </div>
+    </div>
+    <div class="bar-chart" id="mainChart">
+      <div class="y-lines"><div class="y-line"></div><div class="y-line"></div><div class="y-line"></div><div class="y-line"></div></div>
+      <!-- rendered by JS -->
+    </div>
+  </div>
+
+  <!-- TWO COL -->
+  <div class="two-col">
+    <!-- ANOMALY LOG -->
+    <div class="log-card">
+      <div class="log-header">
+        <span class="log-title">Log Anomali</span>
+        <button class="btn-act btn-ghost" style="padding:5px 12px;font-size:11px;" onclick="toast('Semua log anomali diekspor','success')"><i data-lucide="download" style="width:12px;height:12px;"></i> Ekspor</button>
+      </div>
+      <div class="log-item" onclick="toast('Detail anomali CIII-3 dibuka','info')">
+        <div class="log-ico" style="background:#fee2e2;"><i data-lucide="alert-triangle" style="width:15px;height:15px;color:#e11d48;"></i></div>
+        <div class="log-text"><b>CIII-3 – Daya Aktif Post-Jadwal</b><p>AC & Lampu menyala, 0 device terdeteksi. Rabu 10:15</p></div>
+        <div>
+          <div class="log-badge" style="background:#fee2e2;color:#e11d48;">OPEN</div>
+          <div class="log-time">2.4 kW</div>
+        </div>
+      </div>
+      <div class="log-item" onclick="toast('Anomali DI-2 sudah diselesaikan','success')">
+        <div class="log-ico" style="background:#d1fae5;"><i data-lucide="check-circle" style="width:15px;height:15px;color:#059669;"></i></div>
+        <div class="log-text"><b>DI-2 – Daya Tertinggal</b><p>Relay lupa dimatikan setelah praktikum. Selasa 18:40</p></div>
+        <div>
+          <div class="log-badge" style="background:#d1fae5;color:#059669;">RESOLVED</div>
+          <div class="log-time">1.1 kW</div>
+        </div>
+      </div>
+      <div class="log-item" onclick="toast('Anomali CV-4 sudah diselesaikan','success')">
+        <div class="log-ico" style="background:#d1fae5;"><i data-lucide="check-circle" style="width:15px;height:15px;color:#059669;"></i></div>
+        <div class="log-text"><b>CV-4 – Lampu Malam</b><p>Lampu jalan D menyala 5 jam tanpa jadwal. Senin 23:00</p></div>
+        <div>
+          <div class="log-badge" style="background:#d1fae5;color:#059669;">RESOLVED</div>
+          <div class="log-time">0.4 kW</div>
+        </div>
+      </div>
+      <div class="log-item" onclick="toast('Detail anomali BII-4 dibuka','info')">
+        <div class="log-ico" style="background:#fef3c7;"><i data-lucide="alert-circle" style="width:15px;height:15px;color:#d97706;"></i></div>
+        <div class="log-text"><b>BII-4 – Konsumsi Tinggi</b><p>Penggunaan AC melebihi threshold 3 kW. Kamis 14:00</p></div>
+        <div>
+          <div class="log-badge" style="background:#fef3c7;color:#d97706;">WARNING</div>
+          <div class="log-time">3.1 kW</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DISTRIBUTION -->
+    <div class="dist-card">
+      <div class="log-header">
+        <span class="log-title">Distribusi Konsumsi per Gedung</span>
+        <button class="btn-act btn-ghost" style="padding:5px 12px;font-size:11px;" onclick="toast('Detail distribusi dilihat','info')"><i data-lucide="eye" style="width:12px;height:12px;"></i> Detail</button>
+      </div>
+      <div class="dist-bar" id="distBar">
+        <div class="dist-seg" style="background:var(--indigo);flex:38;" title="Gedung C: 38%"></div>
+        <div class="dist-seg" style="background:#8b5cf6;flex:27;" title="Gedung D: 27%"></div>
+        <div class="dist-seg" style="background:#ec4899;flex:20;" title="Gedung B: 20%"></div>
+        <div class="dist-seg" style="background:var(--amber);flex:15;" title="Lainnya: 15%"></div>
+      </div>
+      <div class="dist-legend">
+        <div class="dist-leg-row">
+          <div class="dist-leg-name"><span class="dist-sq" style="background:var(--indigo);"></span>Gedung C (Innovation)</div>
+          <div class="dist-leg-pct">38% – 283 kWh</div>
+        </div>
+        <div class="dist-leg-row">
+          <div class="dist-leg-name"><span class="dist-sq" style="background:#8b5cf6;"></span>Gedung D (Lab Komputer)</div>
+          <div class="dist-leg-pct">27% – 201 kWh</div>
+        </div>
+        <div class="dist-leg-row">
+          <div class="dist-leg-name"><span class="dist-sq" style="background:#ec4899;"></span>Gedung B (Marcomm)</div>
+          <div class="dist-leg-pct">20% – 149 kWh</div>
+        </div>
+        <div class="dist-leg-row">
+          <div class="dist-leg-name"><span class="dist-sq" style="background:var(--amber);"></span>Lainnya</div>
+          <div class="dist-leg-pct">15% – 112 kWh</div>
+        </div>
+      </div>
+      <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--s200);">
+        <div style="font-size:11px;color:var(--s500);font-weight:600;margin-bottom:8px;">EFISIENSI PER GEDUNG</div>
+        <div style="display:flex;flex-direction:column;gap:8px;" id="effList">
+          <div style="display:flex;align-items:center;gap:10px;"><span style="font-size:12px;font-weight:600;color:var(--s700);width:130px;flex-shrink:0;">Gedung C</span><div style="flex:1;height:6px;background:var(--s200);border-radius:100px;"><div style="height:100%;width:72%;border-radius:100px;background:linear-gradient(90deg,#818cf8,var(--indigo));"></div></div><span style="font-size:11px;font-weight:700;color:var(--indigo);width:34px;text-align:right;">72%</span></div>
+          <div style="display:flex;align-items:center;gap:10px;"><span style="font-size:12px;font-weight:600;color:var(--s700);width:130px;flex-shrink:0;">Gedung D</span><div style="flex:1;height:6px;background:var(--s200);border-radius:100px;"><div style="height:100%;width:85%;border-radius:100px;background:linear-gradient(90deg,#34d399,#059669);"></div></div><span style="font-size:11px;font-weight:700;color:#059669;width:34px;text-align:right;">85%</span></div>
+          <div style="display:flex;align-items:center;gap:10px;"><span style="font-size:12px;font-weight:600;color:var(--s700);width:130px;flex-shrink:0;">Gedung B</span><div style="flex:1;height:6px;background:var(--s200);border-radius:100px;"><div style="height:100%;width:90%;border-radius:100px;background:linear-gradient(90deg,#34d399,#059669);"></div></div><span style="font-size:11px;font-weight:700;color:#059669;width:34px;text-align:right;">90%</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+lucide.createIcons();
+
+const datasets = {
+  'Harian': {
+    labels:['06:00','08:00','10:00','12:00','14:00','16:00','18:00'],
+    values:[12,28,45,32,38,22,10],
+    anomaly:[0,0,1,0,0,0,0],
+    title:'Konsumsi Energi Harian',sub:'Rabu, hari ini',
+    kpi:{total:'185 kWh',save:'52 kWh',anomali:'1',efis:'82%',tTotal:'▲ +2.1%',tSave:'▲ +8%',tAnomali:'= sama',tEfis:'▲ +3%'}
+  },
+  'Mingguan': {
+    labels:['Sen','Sel','Rab','Kam','Jum','Sab'],
+    values:[92,87,210,140,155,60],
+    anomaly:[0,1,1,0,0,0],
+    title:'Konsumsi Energi Mingguan',sub:'Senin – Sabtu, minggu ini',
+    kpi:{total:'744 kWh',save:'218 kWh',anomali:'3',efis:'78%',tTotal:'▲ +3.2%',tSave:'▲ +14%',tAnomali:'▲ +1',tEfis:'▲ +5%'}
+  },
+  'Bulanan': {
+    labels:['M1','M2','M3','M4'],
+    values:[820,940,1100,870],
+    anomaly:[2,4,3,1],
+    title:'Konsumsi Energi Bulanan',sub:'Maret 2026',
+    kpi:{total:'3,730 kWh',save:'860 kWh',anomali:'10',efis:'75%',tTotal:'▲ +5.8%',tSave:'▲ +12%',tAnomali:'▼ -4',tEfis:'▲ +2%'}
+  },
+  'Kuartalan': {
+    labels:['Jan','Feb','Mar'],
+    values:[11200,10800,12400],
+    anomaly:[12,9,11],
+    title:'Konsumsi Energi Kuartalan',sub:'Q1 2026',
+    kpi:{total:'34,400 kWh',save:'7.2 MWh',anomali:'32',efis:'74%',tTotal:'▼ -1.2%',tSave:'▲ +18%',tAnomali:'▼ -8',tEfis:'▲ +7%'}
+  }
+};
+
+let currentPeriod = 'Mingguan';
+
+function setPeriod(p, btn) {
+  currentPeriod = p;
+  document.querySelectorAll('.period-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  renderChart();
+  toast(`Periode "${p}" dimuat`, 'info');
+}
+
+function renderChart() {
+  const d = datasets[currentPeriod];
+  document.getElementById('chartTitle').textContent = d.title;
+  document.getElementById('chartSub').textContent = d.sub;
+  document.getElementById('kpiTotal').innerHTML = d.kpi.total.replace(/(\d[\d,.]+ \w+)/,'$1').replace(/([^\d].*)/,'<span>$&</span>').replace('<span>kWh</span>','<span>kWh</span>');
+  document.getElementById('kpiTotal').innerHTML = d.kpi.total + ' <span style="font-size:13px;color:#94a3b8;font-weight:500;"></span>';
+
+  // simpler update:
+  const kpis = ['kpiTotal','kpiSave','kpiAnomali','kpiEfis'];
+  const vals = [d.kpi.total,d.kpi.save,d.kpi.anomali,d.kpi.efis];
+  const units = ['','','' ,''];
+  kpis.forEach((id,i) => { document.getElementById(id).textContent = vals[i]; });
+  document.getElementById('kpiTotalTrend').textContent = d.kpi.tTotal + ' vs periode lalu';
+  document.getElementById('kpiSaveTrend').textContent = d.kpi.tSave + ' vs periode lalu';
+  document.getElementById('kpiAnomaliTrend').textContent = d.kpi.tAnomali + ' vs periode lalu';
+  document.getElementById('kpiEfisTrend').textContent = d.kpi.tEfis + ' vs periode lalu';
+
+  const max = Math.max(...d.values);
+  const chart = document.getElementById('mainChart');
+  // preserve y-lines
+  const yLines = chart.querySelector('.y-lines');
+  // build bars
+  const bars = d.labels.map((lbl,i) => {
+    const h = Math.round((d.values[i]/max)*80);
+    const isAnomaly = d.anomaly[i] > 0;
+    const cls = isAnomaly ? 'b-rose' : 'b-indigo';
+    return `<div class="bar-col" onclick="toast('${lbl}: ${d.values[i]} kWh${isAnomaly?' – '+d.anomaly[i]+' anomali':''}','${isAnomaly?'warn':'info'}')">
+      <div class="bar-hover">${d.values[i]} kWh${isAnomaly?` · ${d.anomaly[i]} anomali`:''}</div>
+      <div class="bar-inner ${cls}" style="height:${h}%;margin-top:auto;"></div>
+      <span class="bar-lbl ${i===(d.labels.indexOf(currentPeriod==='Mingguan'?'Rab':''))?'b-act':''}">${lbl}</span>
+    </div>`;
+  }).join('');
+  chart.innerHTML = '';
+  chart.appendChild(yLines);
+  chart.insertAdjacentHTML('beforeend', bars);
+  lucide.createIcons();
+}
+
+function exportReport() {
+  const btn = document.querySelector('.btn-indigo');
+  const orig = btn.innerHTML;
+  btn.innerHTML = '<i data-lucide="loader-2" style="width:14px;height:14px;animation:spin 1s linear infinite;"></i> Menyiapkan...';
+  btn.disabled = true;
+  lucide.createIcons();
+  setTimeout(()=>{
+    btn.innerHTML = orig;
+    btn.disabled = false;
+    lucide.createIcons();
+    toast('Laporan PDF berhasil diekspor ke folder unduhan','success');
+  }, 1800);
+}
+
+function toggleFilter(e) {e.stopPropagation();document.getElementById('filterMenu').classList.toggle('open');}
+function closeFilter() {document.getElementById('filterMenu').classList.remove('open');}
+document.addEventListener('click',()=>document.getElementById('filterMenu').classList.remove('open'));
+
+function toast(msg,type='info'){
+  const w=document.getElementById('toastWrap');const t=document.createElement('div');
+  const icons={success:'check-circle',info:'info',warn:'alert-triangle'};
+  t.className=`toast ${type}`;t.innerHTML=`<i data-lucide="${icons[type]||'info'}" style="width:14px;height:14px;flex-shrink:0;"></i>${msg}`;
+  w.appendChild(t);lucide.createIcons();
+  setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),350);},3200);
+}
+
+const st=document.createElement('style');st.textContent='@keyframes spin{to{transform:rotate(360deg)}}';document.head.appendChild(st);
+renderChart();
+</script>
+</body>
+</html>
